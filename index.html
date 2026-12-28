@@ -3,36 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fundamentals Pipeline</title>
+  <title>Swirl &amp; Match — Piping Tip Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-  <header>
-    <h1>My Fundamentals Pipeline</h1>
-    <p>Replace this with a one-line description of your component/challenge.</p>
+  <header class="bakery-header">
+    <div class="header-inner">
+      <div class="brand-badge" aria-hidden="true">
+        <span class="dot dot-pink"></span>
+        <span>Bakery Tip Identifier</span>
+        <span class="dot dot-lemon"></span>
+      </div>
+      <h1>Swirl &amp; Match</h1>
+      <p class="subtitle">Snap a piping tip to discover the frosting pattern it creates.</p>
+    </div>
+
+    <!-- Scalloped pastel frosting edge -->
+    <svg class="icing-wave" viewBox="0 0 1200 72" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M0,0 L1200,0 L1200,26
+           C1155,68 1105,68 1060,30
+           C1025,64 970,64 930,26
+           C890,68 835,68 795,28
+           C755,62 700,62 660,26
+           C620,70 565,70 520,28
+           C480,62 425,62 385,26
+           C345,68 290,68 245,28
+           C205,64 150,64 110,26
+           C70,66 25,62 0,30 Z"
+      ></path>
+    </svg>
   </header>
 
-  <main>
-    <!-- Camera / input feed -->
-    <section id="input-section">
-      <video id="webcam" autoplay playsinline></video>
-      <canvas id="output-canvas"></canvas>
+  <main class="container">
+
+    <!-- Pre-photo instructions -->
+    <section class="card guide-card" aria-label="How to take your photo">
+      <div class="guide-header">
+        <span class="guide-pill">Before you snap</span>
+        <p class="guide-lead">
+          Place the piping tip <strong>upright on a solid surface</strong> and take the photo
+          <strong>from above, close to the tip</strong>.
+        </p>
+      </div>
+
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="step-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 4h6l3 15H6L9 4z" />
+              <path d="M4 19h16" />
+            </svg>
+          </div>
+          <span>Stand upright</span>
+        </div>
+
+        <div class="guide-step">
+          <div class="step-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="13" width="18" height="6" rx="2" />
+              <path d="M7 9h10" />
+              <path d="M9 5h6" />
+            </svg>
+          </div>
+          <span>Solid surface</span>
+        </div>
+
+        <div class="guide-step">
+          <div class="step-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+              <circle cx="12" cy="12" r="8" stroke-dasharray="2 3" />
+            </svg>
+          </div>
+          <span>Close from above</span>
+        </div>
+      </div>
     </section>
 
-    <!-- Prediction / result display -->
-    <section id="result-section">
-      <div id="label-container"></div>
+    <!-- Primary camera button & secondary upload link -->
+    <section class="action-area" aria-label="Scan piping tip">
+      <div class="file-control">
+        <input
+          type="file"
+          id="camera-input"
+          class="sr-only"
+          accept="image/*"
+          capture="environment"
+        />
+        <label for="camera-input" class="btn-primary" id="camera-btn">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+            <circle cx="12" cy="13" r="3.2" />
+          </svg>
+          <span>Recognize Piping Tip</span>
+        </label>
+      </div>
+
+      <div class="file-control">
+        <input
+          type="file"
+          id="upload-input"
+          class="sr-only"
+          accept="image/*"
+        />
+        <label for="upload-input" class="btn-secondary">
+          <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>Upload an existing photo</span>
+        </label>
+      </div>
+
+      <p id="model-status" class="model-status" aria-live="polite">Loading baking model…</p>
     </section>
 
-    <button id="start-btn">Start</button>
+    <!-- Loading indicator -->
+    <section id="loading-state" class="card loading-card hidden" aria-live="polite">
+      <div class="frosting-spinner" aria-hidden="true"></div>
+      <p>Checking your piping tip…</p>
+    </section>
+
+    <!-- Prediction results -->
+    <section id="result-section" class="hidden" aria-live="polite">
+
+      <!-- Successful match card -->
+      <article id="match-card" class="card result-card hidden">
+        <div class="result-top-bar">
+          <span class="match-tag">Matched Tip</span>
+          <figure class="photo-chip">
+            <img id="match-photo-thumb" src="" alt="Your captured piping tip photo" />
+            <figcaption>Your photo</figcaption>
+          </figure>
+        </div>
+
+        <div class="frosting-frame">
+          <img id="result-tip-image" src="" alt="" />
+        </div>
+
+        <h2 id="result-tip-name" class="result-title"></h2>
+        <p id="result-tip-caption" class="result-caption"></p>
+        <p id="result-confidence" class="confidence-note"></p>
+
+        <div class="retry-row">
+          <label for="camera-input" class="btn-ghost">Scan another tip</label>
+        </div>
+      </article>
+
+      <!-- No piping tip detected card -->
+      <article id="empty-card" class="card result-card empty-card hidden">
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            <line x1="8.5" y1="11" x2="13.5" y2="11" />
+          </svg>
+        </div>
+
+        <figure class="photo-chip center-chip">
+          <img id="empty-photo-thumb" src="" alt="Your uploaded photo" />
+          <figcaption>Your photo</figcaption>
+        </figure>
+
+        <h2 id="empty-heading" class="result-title">No piping tip detected</h2>
+        <p id="empty-message" class="result-caption">
+          Try placing one piping tip upright on a solid surface and taking a closer photo from directly above.
+        </p>
+        <p id="empty-confidence" class="confidence-note"></p>
+
+        <div class="retry-row">
+          <label for="camera-input" class="btn-ghost">Try another photo</label>
+        </div>
+      </article>
+
+      <!-- Error card -->
+      <article id="error-card" class="card result-card error-card hidden">
+        <h2 class="result-title">Oops, something went wrong</h2>
+        <p id="error-message" class="result-caption"></p>
+      </article>
+
+    </section>
+
   </main>
 
-  <footer>
+  <footer class="bakery-footer">
     <p>Built for the Technology-Driven Design module, University of Antwerp.</p>
   </footer>
 
-  <!-- Teachable Machine library (remove if using Roboflow) -->
+  <!-- Teachable Machine libraries -->
   <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
 
