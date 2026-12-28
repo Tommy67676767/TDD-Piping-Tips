@@ -9,38 +9,47 @@ const MAX_ANALYSIS_SIDE = 640; // Downscale huge phone photos for smooth mobile 
 // Filenames match the files inside ./images/site assets/
 const PIPING_TIPS = {
   "basketweave tip": {
+    displayName: "Basketweave tip",
     file: "basketweave.jpeg",
     caption: "Pipe crisp woven basket textures, cake sides, and ribbed ribbons."
   },
   "closed star tip": {
+    displayName: "Closed star tip",
     file: "closed star.jpeg",
     caption: "Ideal for plump drop flowers, soft rosettes, and scalloped shells."
   },
   "french star tip": {
+    displayName: "French star tip",
     file: "french star.jpeg",
     caption: "Great for finely ridged stars, meringues, churros, and ornate swirls."
   },
   "leaf tip": {
+    displayName: "Leaf tip",
     file: "leaf.jpeg",
     caption: "Shape ruffled garlands, zigzag trims, and delicate frosted leaves."
   },
   "petal tip": {
+    displayName: "Petal tip",
     file: "petal.jpeg",
     caption: "Perfect for layered buttercream roses, flower petals, and draped swags."
   },
   "round tip": {
+    displayName: "Round tip",
     file: "round.jpeg",
     caption: "Ideal for smooth outlines, polka dots, lettering, and macaron shells."
   },
   "ruffle tip": {
+    displayName: "Ruffle tip",
     file: "ruffle.jpeg",
     caption: "Create pleated buttercream ruffles, tiered ribbons, and fancy trims."
   },
   "seven point star tip": {
+    displayName: "Seven point star tip",
     file: "seven point star.jpeg",
     caption: "Creates bold seven-ridge stars, puffy shells, and textured cupcake swirls."
   },
   "six point star tip": {
+    displayName: "Six point star tip",
     file: "six point star.jpeg",
     caption: "Ideal for classic rosettes, deep-ridged shells, and bakery-style swirls."
   }
@@ -71,6 +80,32 @@ const errorMessage = document.getElementById("error-message");
 
 let modelPromise = null;
 let currentPreviewUrl = null;
+
+// Matches both full labels and truncated labels (e.g., "Seven point ...")
+function findTipEntry(rawClassName) {
+  const cleaned = rawClassName
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/(\.{2,}|…)$/, "")
+    .trim();
+
+  if (cleaned.length < 3) {
+    return null;
+  }
+
+  // Exact match first
+  if (PIPING_TIPS[cleaned]) {
+    return PIPING_TIPS[cleaned];
+  }
+
+  // Prefix match for cut-off labels
+  const matchingKey = Object.keys(PIPING_TIPS).find((key) =>
+    key.startsWith(cleaned)
+  );
+
+  return matchingKey ? PIPING_TIPS[matchingKey] : null;
+}
 
 // Preload the Teachable Machine model in the background when the page opens
 function loadModel() {
@@ -235,7 +270,7 @@ async function handleFileSelected(event) {
       return;
     }
 
-    const tipData = PIPING_TIPS[normalizedName];
+    const tipData = findTipEntry(top.className);
     if (!tipData) {
       showNoTipDetected(
         currentPreviewUrl,
@@ -246,7 +281,7 @@ async function handleFileSelected(event) {
       return;
     }
 
-    showMatchedTip(currentPreviewUrl, top.className, tipData, top.probability);
+    showMatchedTip(currentPreviewUrl, tipData.displayName, tipData, top.probability);
   } catch (err) {
     console.error(err);
     showError(
